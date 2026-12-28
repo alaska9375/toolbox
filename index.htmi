@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toolbox</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f6f3ff;color:#29243a}
+header{background:white;padding:22px;text-align:center;border-bottom:1px solid #e8e1fa}
+header h1{margin:0;color:#8060c9;font-size:30px}
+header p{color:#777;margin:8px 0 0}
+main{max-width:950px;margin:25px auto;padding:15px}
+h2{color:#7454bd}
+h3{margin-top:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.tool-card{background:white;border:2px solid #eee8fc;border-radius:16px;padding:22px;cursor:pointer;text-align:left;transition:.2s}
+.tool-card:hover{border-color:#9878df;transform:translateY(-2px)}
+.tool-card strong{display:block;font-size:17px;margin-bottom:8px}
+.tool-card span{color:#777;font-size:13px}
+.card{background:white;padding:20px;border-radius:18px;margin-bottom:18px;box-shadow:0 4px 18px #39246a12}
+button{border:0;background:#8665ce;color:white;padding:12px 16px;border-radius:10px;cursor:pointer;margin:4px 3px 4px 0;font-size:14px}
+button:hover{background:#7050b8}
+button.secondary{background:#eee9fa;color:#6045a2}
+button.danger{background:#e87888}
+button.selected{background:#5e439f;color:white;outline:2px solid #c7b5f2}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ddd4f2;border-radius:10px;margin:7px 0 12px;font-size:15px;background:white;color:#29243a}
+textarea{min-height:130px;resize:vertical}
+label{font-size:14px;color:#625b70}
+.hidden{display:none!important}
+.back{margin-bottom:15px}
+.result{background:#f5f1ff;padding:13px;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stat{background:#f4efff;padding:12px;border-radius:10px;flex:1;min-width:90px}
+.stat b{display:block;font-size:22px;color:#7655bd}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.keypad button{margin:0;font-size:18px;padding:14px 5px}
+#calcDisplay{font-size:21px}
+.history-item{background:#f6f3ff;padding:10px;border-radius:9px;margin:7px 0;cursor:pointer}
+.preview{max-width:100%;max-height:350px;display:block;margin:12px auto;border-radius:10px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.small{font-size:13px;color:#777}
+.check-item{background:#fff5e9;border-radius:10px;padding:12px;margin:8px 0}
+.check-item button{font-size:12px}
+.crop-area{position:relative;display:inline-block;max-width:100%;margin:12px auto;touch-action:none;overflow:hidden}
+.crop-area img{display:block;max-width:100%;max-height:400px;pointer-events:none}
+.crop-box{position:absolute;border:2px solid white;box-shadow:0 0 0 9999px #0008;cursor:move;touch-action:none}
+.crop-handle{position:absolute;width:18px;height:18px;background:white;border:2px solid #8060c9;border-radius:50%;right:-9px;bottom:-9px;touch-action:none}
+.qr-box{background:white;border-radius:15px;padding:15px;text-align:center;margin:15px 0}
+.qr-box canvas,.qr-box img{max-width:100%;height:auto}
+footer{text-align:center;color:#999;padding:25px;font-size:13px}
+@media(max-width:500px){main{padding:10px}.card{padding:15px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<header>
+<h1>✦ Toolbox</h1>
+<p>Полезные инструменты в одном месте</p>
+</header>
+
+<main>
+
+<section id="home">
+<h2>Все инструменты</h2>
+<div class="grid">
+<button class="tool-card" onclick="openTool('counter')"><strong>📝 Счётчик текста</strong><span>Слова и символы</span></button>
+<button class="tool-card" onclick="openTool('generator')"><strong>✨ Генератор текста</strong><span>Изменение текста</span></button>
+<button class="tool-card" onclick="openTool('calculator')"><strong>🧮 Калькулятор</strong><span>Дроби, корни и вычисления</span></button>
+<button class="tool-card" onclick="openTool('images')"><strong>🖼️ Редактор изображений</strong><span>Обрезка, размер и качество</span></button>
+<button class="tool-card" onclick="openTool('checker')"><strong>🔎 Проверка ошибок</strong><span>Орфография и грамматика</span></button>
+<button class="tool-card" onclick="openTool('qr')"><strong>📱 QR-коды</strong><span>Создание и скачивание QR-кодов</span></button>
+</div>
+</section>
+
+<!-- СЧЁТЧИК -->
+
+<section id="counter" class="tool hidden">
+<button class="secondary back" onclick="goHome()">← Назад</button>
+<div class="card">
+<h2>📝 Счётчик текста</h2>
+<textarea id="counterText" placeholder="Напиши или вставь текст..." oninput="countText()"></textarea>
+<div class="stats">
+<div class="stat">Символы<b id="chars">0</b></div>
+<div class="stat">Без пробелов<b id="noSpaces">0</b></div>
+<div class="stat">Слова<b id="words">0</b></div>
+</div>
+<button onclick="copyText('counterText')">Скопировать</button>
+<button class="danger" onclick="clearCounter()">Очистить</button>
+</div>
+</section>
+
+<!-- ГЕНЕРАТОР ТЕКСТА -->
+
+<section id="generator" class="tool hidden">
+<button class="secondary back" onclick="goHome()">← Назад</button>
+<div class="card">
+<h2>✨ Генератор текста</h2>
+<textarea id="generatorText" placeholder="Введи текст..."></textarea>
+<button onclick="changeText('upper')">БОЛЬШИЕ БУКВЫ</button>
+<button onclick="changeText('lower')">маленькие буквы</button>
+<button onclick="changeText('title')">Каждое Слово</button>
+<button onclick="changeText('reverse')">Перевернуть</button>
+<textarea id="generatorResult" placeholder="Результат..." readonly></textarea>
+<button onclick="copyText('generatorResult')">Скопировать</button>
+<button class="danger" onclick="clearGenerator()">Очистить</button>
+</div>
+</section>
+
+<!-- КАЛЬКУЛЯТОР -->
+
+<section id="calculator" class="tool hidden">
+<button class="secondary back" onclick="goHome()">← Назад</button>
+<div class="card">
+<h2>🧮 Калькулятор</h2>
+<p class="small">Можно вводить выражения или нажимать кнопки.</p>
+<input id="calcDisplay" placeholder="Например: (1/2+3/4)*2">
+<div class="keypad">
+<button onclick="calcKey('7')">7</button><button onclick="calcKey('8')">8</button><button onclick="calcKey('9')">9</button><button onclick="calcKey('/')">÷</button>
+<button onclick="calcKey('4')">4</button><button onclick="calcKey('5')">5</button><button onclick="calcKey('6')">6</button><button onclick="calcKey('*')">×</button>
+<button onclick="calcKey('1')">1</button><button onclick="calcKey('2')">2</button><button onclick="calcKey('3')">3</button><button onclick="calcKey('-')">−</button>
+<button onclick="calcKey('0')">0</button><button onclick="calcKey('.')">.</button><button onclick="calcKey('(')">(</button><button onclick="calcKey(')')">)</button>
+<button onclick="calcKey('+')">+</button><button onclick="calcKey('^')">xʸ</button><button onclick="calcKey('sqrt(')">√</button><button onclick="calcKey('!')">!</button>
+<button onclick="calcKey('%')">%</button><button onclick="calcKey('pi')">π</button><button onclick="calcKey('e')">e</button><button onclick="calcKey('root(')">ⁿ√</button>
+</div>
+<button onclick="calculate()" style="width:100%;margin-top:12px">= Вычислить</button>
+<button class="secondary" onclick="deleteCalc()">⌫ Удалить символ</button>
+<button class="danger" onclick="clearCalc()">Очистить</button>
+<div id="calcResult" class="result">Результат появится здесь.</div>
+<h3>История</h3>
+<div id="calcHistory"></div>
+</div>
+</section>
+
+<!-- РЕДАКТОР ИЗОБРАЖЕНИЙ -->
+
+<section id="images" class="tool hidden">
+<button class="secondary back" onclick="goHome()">← Назад</button>
+<div class="card">
+<h2>🖼️ Редактор изображений</h2>
+<p>Загрузи фотографию и выбери, что хочешь с ней сделать.</p>
+
+<input type="file" id="imageFile" accept="image/png,image/jpeg,image/webp">
+
+<div id="imageEditor" class="hidden">
+
+<img id="imagePreview" class="preview">
+
+<h3>✂️ Обрезать фотографию</h3>
+<p class="small">Передвинь белую рамку пальцем. Потяни за угол, чтобы изменить её размер.</p>
+
+<div style="text-align:center">
+<div class="crop-area" id="cropArea">
+<img id="cropImage">
+<div class="crop-box" id="cropBox">
+<div class="crop-handle" id="cropHandle"></div>
+</div>
+</div>
+</div>
+
+<button class="secondary" onclick="resetCrop()">Вернуть всю фотографию</button>
+
+<h3>📐 Изменить размер</h3>
+<p>Выбери готовый размер:</p>
+<button class="secondary" onclick="setSize(320)">320 px</button>
+<button class="secondary" onclick="setSize(640)">640 px</button>
+<button class="secondary" onclick="setSize(1280)">1280 px</button>
+<button class="secondary" onclick="setSize(1920)">1920 px</button>
+
+<label>Или введи ширину в пикселях:</label>
+<input type="number" id="imgWidth" min="1" max="10000" placeholder="Например, 800">
+<label><input type="checkbox" id="keepRatio" checked style="width:auto"> Сохранить пропорции</label>
+
+<h3>🔄 Повернуть</h3>
+<button class="secondary" onclick="rotateImage(-90)">↶ Влево</button>
+<button class="secondary" onclick="rotateImage(90)">↷ Вправо</button>
+
+<h3>🗜️ Сжать изображение</h3>
+<p class="small">Выбери качество готового изображения.</p>
+<button class="secondary quality-btn selected" data-quality="0.9" onclick="chooseQuality(this)">Высокое качество</button>
+<button class="secondary quality-btn" data-quality="0.65" onclick="chooseQuality(this)">Среднее</button>
+<button class="secondary quality-btn" data-quality="0.35" onclick="chooseQuality(this)">Меньший размер</button>
+
+<h3>🖼️ Формат</h3>
+<select id="imgFormat">
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WEBP</option>
+</select>
+
+<button style="width:100%;margin-top:18px" onclick="processImage()">Готово! Обработать</button>
+
+<div id="imageOutput" class="result hidden"></div>
+<img id="outputPreview" class="preview hidden">
+<button id="downloadImage" class="hidden" onclick="downloadImage()">⬇️ Скачать изображение</button>
+<button class="danger" onclick="resetImage()">Выбрать другое фото</button>
+</div>
+</div>
+</section>
+
+<!-- ПРОВЕРКА ОШИБОК -->
+
+<section id="checker" class="tool hidden">
+<button class="secondary back" onclick="goHome()">← Назад</button>
+<div class="card">
+<h2>🔎 Проверка ошибок</h2>
+<p class="small">Проверка орфографии и грамматики. Нужен интернет.</p>
+<textarea id="checkText" placeholder="Вставь текст для проверки..."></textarea>
+<button onclick="checkGrammar()">Проверить текст</button>
+<button class="danger" onclick="clearChecker()">Очистить</button>
+<div id="checkStatus" class="result">Здесь появятся результаты.</div>
+<div id="checkResults"></div>
+</div>
+</section>
+
+<!-- QR-КОДЫ -->
+
+<section id="qr" class="tool hidden">
+<button class="secondary back" onclick="goHome()">← Назад</button>
+<div class="card">
+<h2>📱 Генератор QR-кодов</h2>
+<p>Введи то, что хочешь зашифровать в QR-код.</p>
+
+<textarea id="qrText" placeholder="Например, ссылка на сайт или обычный текст..."></textarea>
+
+<h3>🎨 Цвет QR-кода</h3>
+<div class="row">
+<div>
+<label>Цвет квадратиков</label>
+<input type="color" id="qrDark" value="#29243a">
+</div>
+<div>
+<label>Цвет фона</label>
+<input type="color" id="qrLight" value="#ffffff">
+</div>
+</div>
+
+<h3>📏 Размер</h3>
+<select id="qrSize">
+<option value="200">Маленький</option>
+<option value="300" selected>Средний</option>
+<option value="500">Большой</option>
+<option value="800">Очень большой</option>
+</select>
+
+<button style="width:100%" onclick="makeQR()">Создать QR-код</button>
+
+<div id="qrOutput" class="qr-box hidden">
+<div id="qrcode"></div>
+<p class="small">Твой QR-код готов!</p>
+<button onclick="downloadQR()">⬇️ Скачать QR-код</button>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer>✦ Toolbox — полезные инструменты</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+function openTool(id){
+ document.getElementById('home').classList.add('hidden');
+ document.querySelectorAll('.tool').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ window.scrollTo(0,0);
+}
+function goHome(){
+ document.querySelectorAll('.tool').forEach(x=>x.classList.add('hidden'));
+ document.getElementById('home').classList.remove('hidden');
+ window.scrollTo(0,0);
+}
+
+// СЧЁТЧИК
+function countText(){
+ let t=document.getElementById('counterText').value;
+ document.getElementById('chars').textContent=t.length;
+ document.getElementById('noSpaces').textContent=t.replace(/\s/g,'').length;
+ document.getElementById('words').textContent=(t.trim().match(/\S+/g)||[]).length;
+}
+function clearCounter(){
+ document.getElementById('counterText').value='';
+ countText();
+}
+
+// КОПИРОВАНИЕ
+function copyText(id){
+ let el=document.getElementById(id);
+ if(!el.value){alert('Сначала введи текст.');return}
+ if(navigator.clipboard&&window.isSecureContext){
+  navigator.clipboard.writeText(el.value).then(()=>alert('Скопировано!')).catch(()=>fallbackCopy(el));
+ }else fallbackCopy(el);
+}
+function fallbackCopy(el){
+ el.select();
+ try{document.execCommand('copy');alert('Скопировано!')}
+ catch(e){alert('Выдели текст и скопируй вручную.')}
+}
+
+// ГЕНЕРАТОР
+function changeText(type){
+ let t=document.getElementById('generatorText').value,r='';
+ if(type==='upper')r=t.toUpperCase();
+ if(type==='lower')r=t.toLowerCase();
+ if(type==='title')r=t.toLowerCase().replace(/(^|[\s-])(\S)/g,(m,a,b)=>a+b.toUpperCase());
+ if(type==='reverse')r=Array.from(t).reverse().join('');
+ document.getElementById('generatorResult').value=r;
+}
+function clearGenerator(){
+ document.getElementById('generatorText').value='';
+ document.getElementById('generatorResult').value='';
+}
+
+// КАЛЬКУЛЯТОР
+function gcd(a,b){
+ a=a<0n?-a:a;b=b<0n?-b:b;
+ while(b){let t=a%b;a=b;b=t}
+ return a||1n;
+}
+function R(n,d=1n){
+ if(d===0n)throw Error('Деление на ноль');
+ if(d<0n){n=-n;d=-d}
+ let g=gcd(n,d);
+ return {n:n/g,d:d/g};
+}
+function fromNumber(x){
+ if(!Number.isFinite(x))throw Error('Недопустимый результат');
+ return R(BigInt(Math.round(x*1e9)),1000000000n);
+}
+function add(a,b){return R(a.n*b.d+b.n*a.d,a.d*b.d)}
+function sub(a,b){return R(a.n*b.d-b.n*a.d,a.d*b.d)}
+function mul(a,b){return R(a.n*b.n,a.d*b.d)}
+function div(a,b){if(b.n===0n)throw Error('Деление на ноль');return R(a.n*b.d,a.d*b.n)}
+function num(a){return Number(a.n)/Number(a.d)}
+function powInt(a,k){
+ if(k>1000||k< -1000)throw Error('Слишком большая степень');
+ if(k<0)return R(a.d**BigInt(-k),a.n**BigInt(-k));
+ return R(a.n**BigInt(k),a.d**BigInt(k));
+}
+function fact(a){
+ if(a.d!==1n||a.n<0n||a.n>500n)throw Error('Факториал доступен от 0 до 500');
+ let x=1n;
+ for(let i=2n;i<=a.n;i++)x*=i;
+ return R(x);
+}
+function isqrt(n){
+ if(n<0n)throw Error('Корень из отрицательного числа');
+ if(n<2n)return n;
+ let x=n,y=(x+1n)/2n;
+ while(y<x){x=y;y=(x+n/x)/2n}
+ return x;
+}
+function rootValue(degree,value){
+ let d=num(degree),v=num(value);
+ if(d===0)throw Error('Степень корня не может быть нулём');
+ if(v<0&&Number.isInteger(d)&&Math.abs(d%2)===1)return fromNumber(-Math.pow(-v,1/d));
+ if(v<0)throw Error('Нельзя извлечь такой корень из отрицательного числа');
+ let rn=isqrt(value.n),rd=isqrt(value.d);
+ if(rn*rn===value.n&&rd*rd===value.d&&degree.d===1n&&degree.n>0n){
+  if(degree.n===1n)return value;
+  if(degree.n===2n)return R(rn,rd);
+ }
+ return fromNumber(Math.pow(v,1/d));
+}
+function tokenize(s){
+ s=s.replace(/,/g,'.').replace(/π/g,'pi').replace(/√/g,'sqrt');
+ let re=/\s*(root|sqrt|abs|pi|e|\d+(?:\.\d+)?|[()+\-*/^%!;])/gy;
+ let out=[],p=0;
+ while(p<s.length){
+  re.lastIndex=p;
+  let m=re.exec(s);
+  if(!m)throw Error('Не удалось распознать символ: '+s[p]);
+  out.push(m[1]);p=re.lastIndex;
+ }
+ return out;
+}
+function parseCalc(source){
+ let t=tokenize(source),i=0;
+ function peek(){return t[i]}
+ function take(){return t[i++]}
+ function expression(){return sum()}
+ function sum(){
+  let a=product();
+  while(peek()==='+'||peek()==='-'){
+   let op=take(),b=product();
+   a=op==='+'?add(a,b):sub(a,b);
+  }
+  return a;
+ }
+ function product(){
+  let a=unary();
+  while(peek()==='*'||peek()==='/'){
+   let op=take(),b=unary();
+   a=op==='*'?mul(a,b):div(a,b);
+  }
+  return a;
+ }
+ function unary(){
+  if(peek()==='+'){take();return unary()}
+  if(peek()==='-'){take();let a=unary();return R(-a.n,a.d)}
+  return power();
+ }
+ function power(){
+  let a=postfix();
+  if(peek()==='^'){
+   take();let b=unary();
+   if(b.d===1n&&b.n>=-1000n&&b.n<=1000n)return powInt(a,Number(b.n));
+   return fromNumber(Math.pow(num(a),num(b)));
+  }
+  return a;
+ }
+ function postfix(){
+  let a=primary();
+  while(peek()==='!'||peek()==='%'){
+   let op=take();
+   if(op==='!')a=fact(a);
+   else a=div(a,R(100n));
+  }
+  return a;
+ }
+ function primary(){
+  let x=peek();
+  if(x===undefined)throw Error('Неполное выражение');
+  if(x==='('){
+   take();let a=expression();
+   if(take()!==')')throw Error('Не хватает скобки');
+   return a;
+  }
+  if(x==='sqrt'||x==='abs'||x==='root'){
+   take();
+   if(take()!=='(')throw Error('После функции нужна скобка');
+   let a=expression();
+   if(x==='root'){
+    if(take()!==';')throw Error('Используй root(3;27)');
+    let b=expression();
+    if(take()!==')')throw Error('Не хватает скобки');
+    return rootValue(a,b);
+   }
+   if(take()!==')')throw Error('Не хватает скобки');
+   if(x==='abs')return R(a.n<0n?-a.n:a.n,a.d);
+   return rootValue(R(2n),a);
+  }
+  if(x==='pi'){take();return fromNumber(Math.PI)}
+  if(x==='e'){take();return fromNumber(Math.E)}
+  if(/^\d/.test(x)){
+   take();
+   if(x.includes('.')){
+    let p=x.split('.');
+    return R(BigInt(p.join('')),10n**BigInt(p[1].length));
+   }
+   return R(BigInt(x));
+  }
+  throw Error('Неожиданный символ: '+x);
+ }
+ let result=expression();
+ if(i<t.length)throw Error('Лишний символ: '+t[i]);
+ return result;
+}
+function formatR(a){
+ let sign=a.n<0n?'-':'';
+ let n=a.n<0n?-a.n:a.n;
+ let whole=n/a.d,rem=n%a.d;
+ let fraction=rem===0n?'':rem+'/'+a.d;
+ return {
+  fraction:sign+n+'/'+a.d,
+  mixed:whole===0n?sign+fraction:sign+whole+(fraction?' '+fraction:''),
+  decimal:Number(num(a).toPrecision(12)).toString()
+ };
+}
+function calcKey(v){
+ let el=document.getElementById('calcDisplay');
+ let start=el.selectionStart??el.value.length;
+ let end=el.selectionEnd??el.value.length;
+ el.value=el.value.slice(0,start)+v+el.value.slice(end);
+ el.focus();
+ let pos=start+v.length;
+ el.setSelectionRange(pos,pos);
+}
+function deleteCalc(){
+ let el=document.getElementById('calcDisplay');
+ let p=el.selectionStart??el.value.length,q=el.selectionEnd??p;
+ if(p===q&&p>0)p--;
+ el.value=el.value.slice(0,p)+el.value.slice(q);
+ el.focus();el.setSelectionRange(p,p);
+}
+function clearCalc(){
+ document.getElementById('calcDisplay').value='';
+ document.getElementById('calcResult').textContent='Результат появится здесь.';
+}
+function calculate(){
+ let input=document.getElementById('calcDisplay').value;
+ try{
+  let a=parseCalc(input),f=formatR(a);
+  document.getElementById('calcResult').innerHTML=
+  '<b>Ответ:</b> '+f.mixed+'<br><br><b>Дробь:</b> '+f.fraction+
+  '<br><b>Десятичное число:</b> '+f.decimal;
+  let item=document.createElement('div');
+  item.className='history-item';
+  item.textContent=input+' = '+f.decimal+' (нажми, чтобы повторить)';
+  item.onclick=()=>document.getElementById('calcDisplay').value=input;
+  document.getElementById('calcHistory').prepend(item);
+ }catch(e){document.getElementById('calcResult').textContent='Ошибка: '+e.message}
+}
+
+// РЕДАКТОР ИЗОБРАЖЕНИЙ
+let originalImage=null;
+let imageRotation=0;
+let outputBlob=null;
+let crop={x:0,y:0,w:1,h:1};
+let cropAction=null;
+let cropStart=null;
+let activeQuality=.9;
+
+const imageFile=document.getElementById('imageFile');
+const cropArea=document.getElementById('cropArea');
+const cropBox=document.getElementById('cropBox');
+
+imageFile.addEventListener('change',function(){
+ let file=this.files[0];
+ if(!file)return;
+ if(file.size>20*1024*1024){alert('Файл слишком большой. Максимум 20 МБ.');return}
+ let url=URL.createObjectURL(file);
+ let img=new Image();
+ img.onload=function(){
+  originalImage=img;
+  imageRotation=0;
+  document.getElementById('imageEditor').classList.remove('hidden');
+  document.getElementById('imagePreview').src=url;
+  document.getElementById('cropImage').src=url;
+  document.getElementById('imgWidth').value=img.naturalWidth;
+  crop={x:0,y:0,w:1,h:1};
+  updateCropBox();
+  document.getElementById('imageOutput').classList.add('hidden');
+  document.getElementById('outputPreview').classList.add('hidden');
+  document.getElementById('downloadImage').classList.add('hidden');
+ };
+ img.onerror=()=>alert('Не удалось открыть изображение.');
+ img.src=url;
+});
+
+function updateCropBox(){
+ let box=cropBox;
+ box.style.left=(crop.x*100)+'%';
+ box.style.top=(crop.y*100)+'%';
+ box.style.width=(crop.w*100)+'%';
+ box.style.height=(crop.h*100)+'%';
+}
+function resetCrop(){
+ crop={x:0,y:0,w:1,h:1};
+ updateCropBox();
+}
+function cropPointerStart(e){
+ if(!originalImage)return;
+ e.preventDefault();
+ let r=cropArea.getBoundingClientRect();
+ let x=(e.clientX-r.left)/r.width;
+ let y=(e.clientY-r.top)/r.height;
+ cropAction=e.target===document.getElementById('cropHandle')?'resize':'move';
+ cropStart={x,y,old:{...crop}};
+ cropBox.setPointerCapture(e.pointerId);
+}
+function cropPointerMove(e){
+ if(!cropAction||!cropStart)return;
+ e.preventDefault();
+ let r=cropArea.getBoundingClientRect();
+ let dx=(e.clientX-cropStart.x*r.width-r.left+cropStart.x*r.left)/r.width;
+ let dy=(e.clientY-cropStart.y*r.height-r.top+cropStart.y*r.top)/r.height;
+ let o=cropStart.old;
+ if(cropAction==='move'){
+  crop.x=Math.max(0,Math.min(1-o.w,o.x+dx));
+  crop.y=Math.max(0,Math.min(1-o.h,o.y+dy));
+ }else{
+  crop.w=Math.max(.08,Math.min(1-o.x,o.w+dx));
+  crop.h=Math.max(.08,Math.min(1-o.y,o.h+dy));
+ }
+ updateCropBox();
+}
+function cropPointerEnd(){cropAction=null;cropStart=null}
+cropBox.addEventListener('pointerdown',cropPointerStart);
+cropBox.addEventListener('pointermove',cropPointerMove);
+cropBox.addEventListener('pointerup',cropPointerEnd);
+cropBox.addEventListener('pointercancel',cropPointerEnd);
+
+function setSize(w){
+ if(!originalImage)return;
+ document.getElementById('imgWidth').value=w;
+}
+function rotateImage(deg){
+ imageRotation=(imageRotation+deg+360)%360;
+ document.getElementById('imagePreview').style.transform='rotate('+imageRotation+'deg)';
+}
+function chooseQuality(button){
+ document.querySelectorAll('.quality-btn').forEach(b=>b.classList.remove('selected'));
+ button.classList.add('selected');
+ activeQuality=Number(button.dataset.quality);
+}
+function processImage(){
+ if(!originalImage)return;
+ let iw=originalImage.naturalWidth,ih=originalImage.naturalHeight;
+ let sx=Math.round(crop.x*iw),sy=Math.round(crop.y*ih);
+ let sw=Math.max(1,Math.round(crop.w*iw)),sh=Math.max(1,Math.round(crop.h*ih));
+ let cropped=document.createElement('canvas');
+ cropped.width=sw;cropped.height=sh;
+ cropped.getContext('2d').drawImage(originalImage,sx,sy,sw,sh,0,0,sw,sh);
+
+ let w=Number(document.getElementById('imgWidth').value);
+ if(!w||w<1||w>10000){alert('Введи корректную ширину.');return}
+ let h=document.getElementById('keepRatio').checked?Math.round(w*sh/sw):Math.round(w*sh/sw);
+ if(!document.getElementById('keepRatio').checked)h=Math.round(w*sh/sw);
+ if(h>10000){alert('Слишком большая высота.');return}
+
+ let resized=document.createElement('canvas');
+ let swap=imageRotation===90||imageRotation===270;
+ resized.width=swap?h:w;
+ resized.height=swap?w:h;
+ let ctx=resized.getContext('2d');
+ ctx.translate(resized.width/2,resized.height/2);
+ ctx.rotate(imageRotation*Math.PI/180);
+ ctx.drawImage(cropped,-w/2,-h/2,w,h);
+
+ let format=document.getElementById('imgFormat').value;
+ resized.toBlob(blob=>{
+  if(!blob){alert('Не удалось обработать изображение.');return}
+  outputBlob=blob;
+  let url=URL.createObjectURL(blob);
+  document.getElementById('outputPreview').src=url;
+  document.getElementById('outputPreview').classList.remove('hidden');
+  document.getElementById('imageOutput').textContent=
+  'Готово! Размер файла: '+(blob.size/1024).toFixed(1)+' КБ.';
+  document.getElementById('imageOutput').classList.remove('hidden');
+  document.getElementById('downloadImage').classList.remove('hidden');
+ },format,activeQuality);
+}
+function downloadImage(){
+ if(!outputBlob)return;
+ let ext=document.getElementById('imgFormat').value.split('/')[1];
+ if(ext==='jpeg')ext='jpg';
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(outputBlob);
+ a.download='toolbox-image.'+ext;
+ a.click();
+}
+function resetImage(){
+ originalImage=null;outputBlob=null;imageRotation=0;
+ imageFile.value='';
+ document.getElementById('imageEditor').classList.add('hidden');
+ document.getElementById('imagePreview').style.transform='';
+}
+
+// ПРОВЕРКА ОШИБОК
+async function checkGrammar(){
+ let value=document.getElementById('checkText').value.trim();
+ let status=document.getElementById('checkStatus');
+ let results=document.getElementById('checkResults');
+ results.innerHTML='';
+ if(!value){status.textContent='Сначала введи текст.';return}
+ status.textContent='Проверяем...';
+ try{
+  let body=new URLSearchParams();
+  body.append('text',value);
+  body.append('language','ru-RU');
+  let response=await fetch('https://api.languagetool.org/v2/check',{
+   method:'POST',
+   headers:{'Content-Type':'application/x-www-form-urlencoded'},
+   body
+  });
+  if(!response.ok)throw Error('Сервис временно недоступен');
+  let data=await response.json();
+  if(!data.matches.length){status.textContent='Ошибок не найдено!';return}
+  status.textContent='Возможных ошибок: '+data.matches.length;
+  data.matches.forEach(m=>{
+   let box=document.createElement('div');
+   box.className='check-item';
+   let title=document.createElement('b');
+   title.textContent=m.message;
+   let fragment=document.createElement('p');
+   fragment.textContent='Фрагмент: '+value.slice(m.offset,m.offset+m.length);
+   box.append(title,fragment);
+   m.replacements.slice(0,5).forEach(s=>{
+    let b=document.createElement('button');
+    b.className='secondary';
+    b.textContent=s.value;
+    b.onclick=()=>{
+     let current=document.getElementById('checkText').value;
+     document.getElementById('checkText').value=
+     current.slice(0,m.offset)+s.value+current.slice(m.offset+m.length);
+     checkGrammar();
+    };
+    box.append(b);
+   });
+   results.append(box);
+  });
+ }catch(e){status.textContent='Не удалось проверить текст. Проверь интернет.'}
+}
+function clearChecker(){
+ document.getElementById('checkText').value='';
+ document.getElementById('checkResults').innerHTML='';
+ document.getElementById('checkStatus').textContent='Здесь появятся результаты.';
+}
+
+// QR-КОДЫ
+let qrInstance=null;
+function makeQR(){
+ let text=document.getElementById('qrText').value.trim();
+ if(!text){alert('Сначала введи текст или ссылку.');return}
+ if(typeof QRCode==='undefined'){
+  alert('Генератор не загрузился. Проверь подключение к интернету и обнови страницу.');
+  return;
+ }
+ let size=Number(document.getElementById('qrSize').value);
+ let dark=document.getElementById('qrDark').value;
+ let light=document.getElementById('qrLight').value;
+ let output=document.getElementById('qrcode');
+ output.innerHTML='';
+ qrInstance=new QRCode(output,{
+  text:text,
+  width:size,
+  height:size,
+  colorDark:dark,
+  colorLight:light,
+  correctLevel:QRCode.CorrectLevel.H
+ });
+ document.getElementById('qrOutput').classList.remove('hidden');
+}
+function downloadQR(){
+ let box=document.getElementById('qrcode');
+ let canvas=box.querySelector('canvas');
+ let img=box.querySelector('img');
+ let link=document.createElement('a');
+ if(canvas)link.href=canvas.toDataURL('image/png');
+ else if(img)link.href=img.src;
+ else{alert('Сначала создай QR-код.');return}
+ link.download='toolbox-qr.png';
+ link.click();
+}
+</script>
+</body>
+</html>
